@@ -1,5 +1,12 @@
 # Histórico
 
+## 0.3.0
+
+- Programa instalável para Windows, Mac e Linux, com atalho e sem escolher pasta.
+- Dados criptografados, com senha e chave de recuperação.
+- Bloqueio por falta de uso, cópia em outro lugar e aviso de atualizações.
+- A versão em HTML continua disponível, sem senha.
+
 ## 0.2.0
 
 - Interface reescrita em React com TypeScript. O formato dos dados é o mesmo: basta escolher a pasta já usada.

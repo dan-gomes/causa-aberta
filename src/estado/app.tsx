@@ -15,10 +15,13 @@ import type { Dados } from '../tipos.ts';
 
 type Mudanca = (dados: Dados) => void;
 
+/** De onde vêm os dados: pasta escolhida, programa instalado ou exemplo que não é gravado. */
+export type Origem =
+  { tipo: 'pasta'; nome: string } | { tipo: 'programa' } | { tipo: 'demonstracao' };
+
 interface App {
   dados: Dados;
-  /** Nome da pasta de dados; null na demonstração. */
-  pasta: string | null;
+  origem: Origem;
   /** Grava uma mudança. Se falhar, avisa a pessoa e devolve false. */
   salvar(mudanca: Mudanca): Promise<boolean>;
   /** Mostra um aviso curto, com "Desfazer" quando há como voltar atrás. */
@@ -43,11 +46,11 @@ interface Aviso {
 
 export function ProvedorDoApp({
   banco,
-  pasta,
+  origem,
   children,
 }: {
   banco: Banco;
-  pasta: string | null;
+  origem: Origem;
   children: ReactNode;
 }) {
   const dados = useSyncExternalStore(banco.assinar, banco.obter);
@@ -65,7 +68,7 @@ export function ProvedorDoApp({
         return true;
       } catch {
         avisar(
-          'Não foi possível gravar na pasta de dados. Verifique se ela ainda existe e recarregue a página.',
+          'Não foi possível gravar os dados. Verifique se a pasta ainda existe e se há espaço em disco.',
         );
         return false;
       }
@@ -76,14 +79,14 @@ export function ProvedorDoApp({
   const app = useMemo<App>(
     () => ({
       dados,
-      pasta,
+      origem,
       salvar,
       avisar,
       formulario,
       abrir: setFormulario,
       fechar: () => setFormulario(null),
     }),
-    [dados, pasta, salvar, avisar, formulario],
+    [dados, origem, salvar, avisar, formulario],
   );
   return (
     <Contexto value={app}>

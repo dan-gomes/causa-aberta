@@ -1,0 +1,72 @@
+# Instaladores do programa. Os nomes não têm versão para que os links do README não mudem.
+appId: io.github.dan-gomes.causa-aberta
+productName: Causa Aberta
+copyright: Autores do Causa Aberta, licença MIT
+directories:
+  output: instaladores
+  buildResources: recursos
+files:
+  - dist/causa-aberta.html
+  - dist-programa/**
+  - package.json
+  - LICENSE
+  - '!node_modules/**'
+icon: recursos/icone.png
+npmRebuild: false
+
+# Fecha portas do Electron que serviriam para executar código no lugar do programa.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+
+publish:
+  provider: github
+  owner: dan-gomes
+  repo: causa-aberta
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  # Instala só para o usuário atual: não pede senha de administrador.
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Causa Aberta
+  runAfterFinish: true
+  # Desinstalar nunca apaga os processos da pessoa.
+  deleteAppDataOnUninstall: false
+  installerLanguages: [pt_BR]
+  language: '1046'
+  artifactName: Causa-Aberta-Windows.${ext}
+
+mac:
+  category: public.app-category.business
+  target:
+    - target: dmg
+      arch: [universal]
+    - target: zip
+      arch: [universal]
+  # Assinatura local, sem certificado da Apple. O Mac exige ao menos esta para abrir.
+  identity: '-'
+  hardenedRuntime: false
+  artifactName: Causa-Aberta-Mac.${ext}
+
+linux:
+  category: Office
+  maintainer: Autores do Causa Aberta <40152073+dan-gomes@users.noreply.github.com>
+  synopsis: Gestão de processos, prazos e cálculos judiciais
+  executableName: causa-aberta
+  syncDesktopName: true
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+  artifactName: Causa-Aberta-Linux.${ext}

@@ -9,11 +9,12 @@ import {
 } from '../armazenamento.ts';
 import { criarBanco, type Banco } from '../banco.ts';
 import { dadosDeDemonstracao } from '../demonstracao.ts';
+import type { Origem } from '../estado/app.tsx';
 
 const ESCRITA = { mode: 'readwrite' } as const;
 
 /** Tela inicial: escolhe a pasta de dados, pede a permissão ou abre a demonstração. */
-export function Entrada({ aoAbrir }: { aoAbrir(banco: Banco, pasta: string | null): void }) {
+export function Entrada({ aoAbrir }: { aoAbrir(banco: Banco, origem: Origem): void }) {
   const [lembrada, setLembrada] = useState<Pasta | null>();
   const [erro, setErro] = useState('');
 
@@ -21,7 +22,7 @@ export function Entrada({ aoAbrir }: { aoAbrir(banco: Banco, pasta: string | nul
     setErro('');
     try {
       const pasta = await obterPasta();
-      aoAbrir(await abrirPasta(pasta), pasta.name);
+      aoAbrir(await abrirPasta(pasta), { tipo: 'pasta', nome: pasta.name });
     } catch (motivo) {
       if ((motivo as DOMException).name === 'AbortError') return; // a pessoa cancelou a escolha
       setErro(
@@ -81,7 +82,9 @@ export function Entrada({ aoAbrir }: { aoAbrir(banco: Banco, pasta: string | nul
             {lembrada ? 'Escolher outra pasta' : 'Escolher pasta'}
           </button>
         )}
-        <button onClick={() => aoAbrir(criarBanco(dadosDeDemonstracao()), null)}>
+        <button
+          onClick={() => aoAbrir(criarBanco(dadosDeDemonstracao()), { tipo: 'demonstracao' })}
+        >
           Ver demonstração
         </button>
       </div>
