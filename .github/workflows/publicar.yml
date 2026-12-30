@@ -1,4 +1,4 @@
-# Ao criar uma tag como v0.1.0, anexa o HTML pronto a uma nova versão no GitHub.
+# Ao criar uma versão ou tag como v0.1.0, anexa o HTML pronto à versão no GitHub.
 name: Publicar versão
 on:
   push:
@@ -20,7 +20,10 @@ jobs:
       - run: |
           cd dist
           sha256sum causa-aberta.html > causa-aberta.html.sha256
-          gh release create "$GITHUB_REF_NAME" causa-aberta.html causa-aberta.html.sha256 --generate-notes
+          # A versão já existe quando foi criada pela página do GitHub.
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" causa-aberta.html causa-aberta.html.sha256 --clobber
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
