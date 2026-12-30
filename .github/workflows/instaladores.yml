@@ -16,6 +16,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run instalador
+        env:
+          # A assinatura local do Mac não usa segredos, então pode rodar em pull requests.
+          CSC_FOR_PULL_REQUEST: true
       - name: Instala e confere o atalho
         if: runner.os == 'Windows'
         shell: pwsh
@@ -56,6 +59,7 @@ jobs:
       - name: Todos os fluxos do programa no Linux
         if: runner.os == 'Linux'
         run: |
+          node node_modules/electron/install.js
           sudo chown root:root node_modules/electron/dist/chrome-sandbox
           sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
           xvfb-run -a npm run test:programa
