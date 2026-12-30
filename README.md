@@ -43,10 +43,11 @@ O projeto não tem vínculo com o CNJ, o Banco Central ou qualquer tribunal. As 
 
 ## Desenvolvimento
 
-Requer Node.js 22 ou mais recente.
+As telas usam React com TypeScript; as regras de prazo e de cálculo não dependem delas. O Node.js só é necessário para desenvolver, na versão 22.18 ou mais recente.
 
 ```sh
 npm install
+npm run dev        # abre com atualização automática
 npm run build      # gera dist/causa-aberta.html
 npm test           # regras de prazo, correção e leitura de textos
 npx playwright install chromium
@@ -57,7 +58,6 @@ Veja [como contribuir](CONTRIBUTING.md) e a [arquitetura](docs/arquitetura.md).
 
 ## Próximos passos
 
-- Dividir `src/app.js` em um arquivo por tela.
 - Reconhecer andamentos de mais tribunais.
 - Correção por TR, poupança, Selic e CDI.
 - Calendários de feriados por tribunal, mantidos pela comunidade.

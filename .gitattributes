@@ -1,0 +1,3 @@
+# Mesmos fins de linha em qualquer sistema, inclusive no Windows
+* text=auto eol=lf
+*.png binary

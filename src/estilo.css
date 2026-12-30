@@ -20,9 +20,6 @@
   box-sizing: border-box;
   min-width: 0;
 }
-[hidden] {
-  display: none !important;
-}
 html,
 body {
   height: 100%;
@@ -839,7 +836,13 @@ legend {
   min-height: 48px;
   width: max-content;
   max-width: calc(100vw - 32px);
-  z-index: 9;
+  inset: auto;
+  bottom: 20px;
+  left: 50%;
+  margin: 0;
+}
+#toast:not(:popover-open) {
+  display: none;
 }
 #toast button {
   background: none;
@@ -847,6 +850,7 @@ legend {
   border: 0;
 }
 #porta {
+  max-width: none;
   position: fixed;
   inset: 0;
   z-index: 20;
@@ -863,7 +867,7 @@ legend {
   max-width: 56ch;
   font-size: 16px;
 }
-#porta h2 {
+#porta h1 {
   font-size: 32px;
 }
 #porta button {
@@ -871,7 +875,7 @@ legend {
   color: #1b2133;
   border-color: #fff;
 }
-#porta button + button {
+#porta button:not(.principal) {
   background: none;
   color: #fff;
 }
@@ -948,10 +952,6 @@ legend {
 .versao a {
   color: inherit;
 }
-#porta #p3 {
-  background: none;
-  color: #fff;
-}
 @media (max-width: 860px) {
   .versao {
     display: none;
@@ -959,4 +959,68 @@ legend {
   #demo {
     padding-inline: 16px;
   }
+}
+
+/* Espaçamentos entre blocos */
+.entre {
+  justify-content: space-between;
+}
+.intro {
+  max-width: 72ch;
+  margin-bottom: 14px;
+}
+.row.intro {
+  max-width: none;
+}
+.dica {
+  margin: 12px 0;
+}
+.calculos {
+  margin-top: 28px;
+}
+.obs {
+  margin-top: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.excluir {
+  margin-left: auto;
+}
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 10px;
+}
+.legenda .dot {
+  display: inline-block;
+  min-width: 12px;
+  height: 12px;
+  vertical-align: -1px;
+}
+#ff #fdata {
+  width: 170px;
+}
+#ff #fnome {
+  width: min(100%, 280px);
+}
+#flista {
+  margin-top: 14px;
+}
+.feriado {
+  border-bottom: 1px solid var(--line);
+}
+.feriado span:first-child {
+  width: 130px;
+}
+.feriado span:nth-child(2) {
+  flex: 1;
+}
+#frest {
+  max-width: 420px;
+}
+
+/* O alerta prevalece sobre o texto secundário. */
+.m.bad {
+  color: var(--red);
 }
