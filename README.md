@@ -23,7 +23,7 @@ Gestão de processos, prazos e cálculos judiciais para advogados. É um único 
 ## Como usar
 
 1. Baixe `causa-aberta.html` na [versão mais recente](https://github.com/dan-gomes/causa-aberta/releases/latest).
-2. Abra no Microsoft Edge ou no Google Chrome, em um computador.
+2. Abra no Microsoft Edge ou no Google Chrome, em um computador e com o navegador atualizado. O Chromium 153 fecha sozinho ao reabrir a pasta de dados; as versões 159 e 161 foram testadas.
 3. Escolha uma pasta para os dados, ou clique em **Ver demonstração** para experimentar com dados fictícios.
 
 Os dados ficam em `dados-processos.json`, com uma cópia por dia de uso na subpasta `backups`. **O arquivo não é criptografado**: proteja o computador com senha e copie a pasta para outro lugar com frequência.

@@ -16,7 +16,8 @@ before(async () => {
     resposta.setHeader('content-type', 'text/html; charset=utf-8').end(html);
   }).listen(0);
   endereco = `http://localhost:${servidor.address().port}/`;
-  navegador = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
+  // O Chromium completo é mais próximo do navegador de quem usa do que a versão reduzida.
+  navegador = await chromium.launch({ channel: 'chromium' });
 });
 after(async () => {
   await navegador.close();
