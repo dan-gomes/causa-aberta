@@ -16,7 +16,9 @@ before(async () => {
     resposta.setHeader('content-type', 'text/html; charset=utf-8').end(html);
   }).listen(0);
   endereco = `http://localhost:${servidor.address().port}/`;
-  navegador = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
+  // O Chromium completo é o mais próximo do navegador de quem usa; a versão reduzida encerra
+  // ao recuperar a pasta lembrada depois de recarregar a página.
+  navegador = await chromium.launch({ channel: process.env.CANAL || undefined });
 });
 after(async () => {
   await navegador.close();

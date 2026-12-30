@@ -1,0 +1,26 @@
+name: Diagnostico
+on:
+  push:
+    branches: [diagnostico]
+permissions:
+  contents: read
+jobs:
+  tela:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        canal: ['', chromium, chrome]
+        playwright: [fixado, latest]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - if: matrix.playwright == 'latest'
+        run: npm i -D playwright@latest
+      - run: npx playwright install --with-deps chromium
+      - run: google-chrome --version
+      - run: npm run test:tela
+        env:
+          CANAL: ${{ matrix.canal }}
