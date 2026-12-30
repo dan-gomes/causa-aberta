@@ -485,3 +485,21 @@ test('cálculo explica índice não divulgado e falta de conexão', async () => 
   await pagina.locator('#cerr >> text=Não foi possível buscar os índices').waitFor();
   await contexto.close();
 });
+
+test('pede autorização para reabrir a pasta lembrada', async () => {
+  const { contexto, pagina, erros } = await comProcesso();
+  await contexto.addInitScript(() => {
+    let resposta = 'denied';
+    FileSystemHandle.prototype.queryPermission = async () => 'prompt';
+    FileSystemHandle.prototype.requestPermission = async () => resposta;
+    window.autorizar = () => (resposta = 'granted');
+  });
+  await pagina.reload();
+  await pagina.click('text=Abrir meus dados');
+  await pagina.locator('#pe >> text=Autorize a leitura').waitFor();
+  await pagina.evaluate(() => window.autorizar());
+  await pagina.click('text=Abrir meus dados');
+  await pagina.locator('.pr >> text=Cliente Teste').waitFor();
+  assert.deepEqual(erros, []);
+  await contexto.close();
+});

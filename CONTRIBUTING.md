@@ -16,7 +16,7 @@ Na dúvida entre duas interpretações, o programa deve avisar o usuário em vez
 
 ## Reconhecer andamentos de outro tribunal
 
-Acrescente em `testes/leitura.test.js` um trecho anonimizado com o mesmo formato e ajuste `src/nucleo/andamentos.js`.
+Acrescente em `testes/leitura.test.ts` um trecho anonimizado com o mesmo formato e ajuste `src/nucleo/andamentos.ts`.
 
 ## Antes de abrir o pull request
 
@@ -24,9 +24,12 @@ Acrescente em `testes/leitura.test.js` um trecho anonimizado com o mesmo formato
 npm run format && npm run lint && npm test && npm run test:tela
 ```
 
+Os testes de tela usam o Chromium do Playwright. Para usar outro navegador instalado, informe o caminho em `NAVEGADOR`.
+
 - Código, textos e commits em português.
-- Nenhuma dependência em tempo de execução. Ferramentas de desenvolvimento são aceitas com justificativa.
-- Todo texto vindo do usuário ou de fora passa por `escapar()` antes de entrar em HTML.
+- React é a única dependência embutida no programa. Outra exige justificativa; ferramentas de desenvolvimento também.
+- Nada de `dangerouslySetInnerHTML` ou `innerHTML` com texto do usuário ou de fora.
+- Regras de prazo e de cálculo ficam em `src/nucleo/`, sem React.
 
 ## Convivência
 
