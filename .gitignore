@@ -1,0 +1,9 @@
+node_modules/
+dist/
+
+# Dados reais de clientes nunca entram no repositório
+dados-processos.json
+backups/
+backup-*.json
+*.csv
+*.ics

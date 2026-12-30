@@ -1,0 +1,29 @@
+# Publica a demonstração no GitHub Pages. Antes da primeira execução,
+# ative em Settings > Pages > Source: GitHub Actions. Depois, execute pela aba Actions.
+name: Demonstração
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  pagina:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: mkdir pagina && cp dist/causa-aberta.html pagina/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: pagina
+      - id: publicar
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,26 @@
+# Ao criar uma tag como v0.1.0, anexa o HTML pronto a uma nova versão no GitHub.
+name: Publicar versão
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  versao:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: |
+          cd dist
+          sha256sum causa-aberta.html > causa-aberta.html.sha256
+          gh release create "$GITHUB_REF_NAME" causa-aberta.html causa-aberta.html.sha256 --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
