@@ -6,6 +6,7 @@ import { baixar, calendario, planilhaDeProcessos } from '../exportacao.ts';
 import { lerNumeroCnj } from '../nucleo/cnj.ts';
 import { formatarDataComDia, hoje } from '../nucleo/datas.ts';
 import type { Feriado } from '../nucleo/feriados.ts';
+import { Seguranca } from '../programa/Seguranca.tsx';
 import { plural } from '../texto.ts';
 import type { Dados } from '../tipos.ts';
 
@@ -80,8 +81,8 @@ function Feriados() {
 }
 
 function LocalDosDados() {
-  const { pasta, avisar } = useApp();
-  if (!pasta) {
+  const { origem, avisar } = useApp();
+  if (origem.tipo === 'demonstracao') {
     return (
       <div className="pn">
         <h2>Onde estão seus dados</h2>
@@ -101,9 +102,9 @@ function LocalDosDados() {
     <div className="pn">
       <h2>Onde estão seus dados</h2>
       <p>
-        Neste computador, no arquivo <b>dados-processos.json</b> da pasta <b>{pasta}</b>. Seus dados
-        não são enviados para a internet. Para os cálculos, o sistema apenas baixa os índices do
-        Banco Central.
+        Neste computador, no arquivo <b>dados-processos.json</b> da pasta{' '}
+        <b>{origem.tipo === 'pasta' && origem.nome}</b>. Seus dados não são enviados para a
+        internet. Para os cálculos, o sistema apenas baixa os índices do Banco Central.
       </p>
       <button onClick={trocar}>Usar outra pasta</button>
     </div>
@@ -123,7 +124,8 @@ function juntar(atuais: Dados, backup: Dados) {
 }
 
 function Backup() {
-  const { dados, salvar, avisar } = useApp();
+  const { dados, origem, salvar, avisar } = useApp();
+  const instalado = origem.tipo === 'programa';
   const restaurar = async (evento: ChangeEvent<HTMLInputElement>) => {
     const campo = evento.currentTarget;
     const arquivo = campo.files?.[0];
@@ -149,14 +151,22 @@ function Backup() {
   return (
     <div className="pn">
       <h2>Backup e exportação</h2>
-      <p>
-        O sistema guarda uma cópia por dia de uso na subpasta “backups”, com as 30 mais recentes.
-        Copie a pasta também para outro lugar, como um HD externo. O arquivo de calendário leva
-        prazos e audiências ao Google Agenda, Outlook ou celular.
-      </p>
+      {instalado ? (
+        <p>
+          O programa guarda uma cópia criptografada por dia de uso, com as 30 mais recentes. Os
+          arquivos exportados aqui <strong>não são criptografados</strong>: apague-os quando não
+          precisar mais. O calendário leva prazos e audiências ao Google Agenda, Outlook ou celular.
+        </p>
+      ) : (
+        <p>
+          O sistema guarda uma cópia por dia de uso na subpasta “backups”, com as 30 mais recentes.
+          Copie a pasta também para outro lugar, como um HD externo. O arquivo de calendário leva
+          prazos e audiências ao Google Agenda, Outlook ou celular.
+        </p>
+      )}
       <div className="row" id="exporta">
         <button onClick={() => baixar(`backup-processos-${hoje()}.json`, paraTexto(dados))}>
-          Baixar backup
+          {instalado ? 'Exportar dados sem criptografia' : 'Baixar backup'}
         </button>
         <button onClick={() => baixar('processos.csv', planilhaDeProcessos(dados))}>
           Baixar planilha
@@ -166,7 +176,9 @@ function Backup() {
         </button>
       </div>
       <label className="f dica">
-        Restaurar um backup
+        {instalado
+          ? 'Trazer dados da versão em HTML ou de uma exportação (.json)'
+          : 'Restaurar um backup'}
         <input type="file" id="frest" accept=".json" onChange={restaurar} />
       </label>
     </div>
@@ -177,7 +189,7 @@ export function Configuracoes() {
   return (
     <section id="v-ajustes" className="set">
       <Feriados />
-      <LocalDosDados />
+      {window.programa ? <Seguranca programa={window.programa} /> : <LocalDosDados />}
       <Backup />
     </section>
   );

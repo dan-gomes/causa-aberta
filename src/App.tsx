@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { Banco } from './banco.ts';
 import { Icone, type NomeDoIcone } from './componentes/Icone.tsx';
-import { ProvedorDoApp, useApp } from './estado/app.tsx';
+import { ProvedorDoApp, useApp, type Origem } from './estado/app.tsx';
 import { lerRota, useHash, useHoje, type Rota } from './estado/rota.ts';
 import { Janela } from './formularios/Janela.tsx';
 import { porData } from './consultas.ts';
 import { formatarDataComDia } from './nucleo/datas.ts';
+import { AvisoDeAtualizacao, Bloqueio } from './programa/Bloqueio.tsx';
+import { EntradaProtegida } from './programa/EntradaProtegida.tsx';
 import { Agenda } from './telas/Agenda.tsx';
 import { EditorDeCalculo } from './telas/calculo/EditorDeCalculo.tsx';
 import { Calculos } from './telas/Calculos.tsx';
@@ -27,7 +29,7 @@ const SECOES: [NomeDoIcone, string][] = [
 const secaoDa = ({ tela }: Rota): NomeDoIcone =>
   tela === 'processo' ? 'processos' : tela === 'calculo' ? 'calculos' : tela;
 
-function Menu({ secao }: { secao: NomeDoIcone }) {
+function Menu({ secao, aoBloquear }: { secao: NomeDoIcone; aoBloquear?: () => void }) {
   return (
     <aside>
       <b>Causa Aberta</b>
@@ -38,6 +40,7 @@ function Menu({ secao }: { secao: NomeDoIcone }) {
             {texto}
           </a>
         ))}
+        {aoBloquear && <button onClick={aoBloquear}>Bloquear</button>}
       </nav>
       <p className="versao">
         <a href={__REPOSITORIO__} target="_blank" rel="noopener">
@@ -119,18 +122,28 @@ function Tela({ rota, hash }: { rota: Rota; hash: string }) {
   }
 }
 
-function Sistema() {
-  const { pasta } = useApp();
+type Encerrar = (depois: 'bloquear' | 'atualizar') => void;
+
+function Sistema({ aoEncerrar }: { aoEncerrar: Encerrar }) {
+  const { origem } = useApp();
   const hash = useHash();
   const rota = lerRota(hash);
+  const { programa } = window;
+  const bloquear = useCallback(() => aoEncerrar('bloquear'), [aoEncerrar]);
   return (
     <>
       <div id="app">
-        <Menu secao={secaoDa(rota)} />
+        <Menu secao={secaoDa(rota)} aoBloquear={programa && bloquear} />
         <div>
           <Cabecalho rota={rota} />
-          {!pasta && (
-            <div id="demo">
+          {programa && (
+            <>
+              <Bloqueio programa={programa} aoBloquear={bloquear} />
+              <AvisoDeAtualizacao programa={programa} aoReiniciar={() => aoEncerrar('atualizar')} />
+            </>
+          )}
+          {origem.tipo === 'demonstracao' && (
+            <div className="faixa">
               Demonstração com dados fictícios. Nada é gravado; ao recarregar a página, tudo volta
               ao início.
             </div>
@@ -145,12 +158,37 @@ function Sistema() {
   );
 }
 
+/** Aparece com o sistema já desmontado: espera as últimas gravações e fecha o cofre. */
+function Encerramento({ banco, depois }: { banco: Banco; depois: Parameters<Encerrar>[0] }) {
+  useEffect(() => {
+    void banco.concluir().then(() => window.programa?.[depois]());
+  }, [banco, depois]);
+  return (
+    <main id="cofre">
+      <p>{depois === 'atualizar' ? 'Atualizando…' : 'Bloqueando…'}</p>
+    </main>
+  );
+}
+
 export function App() {
-  const [aberto, setAberto] = useState<{ banco: Banco; pasta: string | null } | null>(null);
-  if (!aberto) return <Entrada aoAbrir={(banco, pasta) => setAberto({ banco, pasta })} />;
+  const [aberto, setAberto] = useState<{ banco: Banco; origem: Origem } | null>(null);
+  const [encerrando, setEncerrando] = useState<Parameters<Encerrar>[0]>();
+  const abrir = (banco: Banco, origem: Origem) => setAberto({ banco, origem });
+
+  if (!aberto) {
+    return window.programa ? (
+      <EntradaProtegida
+        programa={window.programa}
+        aoAbrir={(banco) => abrir(banco, { tipo: 'programa' })}
+      />
+    ) : (
+      <Entrada aoAbrir={abrir} />
+    );
+  }
+  if (encerrando) return <Encerramento banco={aberto.banco} depois={encerrando} />;
   return (
     <ProvedorDoApp {...aberto}>
-      <Sistema />
+      <Sistema aoEncerrar={setEncerrando} />
     </ProvedorDoApp>
   );
 }

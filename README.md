@@ -3,9 +3,9 @@
 [![Verificar](https://github.com/dan-gomes/causa-aberta/actions/workflows/verificar.yml/badge.svg)](https://github.com/dan-gomes/causa-aberta/actions/workflows/verificar.yml)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-2d56d8)](LICENSE)
 
-Gestão de processos, prazos e cálculos judiciais para advogados. É um único arquivo HTML: abre com dois cliques, não tem servidor nem cadastro, e grava os dados em uma pasta do seu computador.
+Gestão de processos, prazos e cálculos judiciais para advogados. Programa para Windows, Mac e Linux, sem servidor nem cadastro: os dados ficam só no seu computador, protegidos por senha e criptografia.
 
-*An offline-first case manager for Brazilian lawyers: a single HTML file, no server, data stays on your machine.*
+*An offline-first, encrypted case manager for Brazilian lawyers, for Windows, macOS and Linux.*
 
 ![Agenda com calendário, prazos, audiências e tarefas](docs/imagens/agenda.png)
 
@@ -20,23 +20,38 @@ Gestão de processos, prazos e cálculos judiciais para advogados. É um único 
 
 ![Cálculo de atualização de parcelas](docs/imagens/calculo.png)
 
-## Como usar
+## Instalar
 
-1. Baixe `causa-aberta.html` na [versão mais recente](https://github.com/dan-gomes/causa-aberta/releases/latest).
-2. Abra no Microsoft Edge ou no Google Chrome, em um computador e com o navegador atualizado. O Chromium 153 fecha sozinho ao reabrir a pasta de dados; as versões 159 e 161 foram testadas.
-3. Escolha uma pasta para os dados, ou clique em **Ver demonstração** para experimentar com dados fictícios.
+| Sistema | Baixar | Como abrir na primeira vez |
+| --- | --- | --- |
+| Windows 10 ou 11 | [Instalador](https://github.com/dan-gomes/causa-aberta/releases/latest/download/Causa-Aberta-Windows.exe) | O Windows avisa que o editor é desconhecido: clique em **Mais informações** e em **Executar assim mesmo**. O atalho aparece na área de trabalho. |
+| Mac | [Imagem de disco](https://github.com/dan-gomes/causa-aberta/releases/latest/download/Causa-Aberta-Mac.dmg) | Arraste para Aplicativos e abra. Quando o Mac recusar, vá em **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**. |
+| Ubuntu, Debian e Mint | [Pacote .deb](https://github.com/dan-gomes/causa-aberta/releases/latest/download/Causa-Aberta-Linux.deb) | Abra com o instalador de programas. O atalho aparece no menu. |
+| Outros Linux | [AppImage](https://github.com/dan-gomes/causa-aberta/releases/latest/download/Causa-Aberta-Linux.AppImage) | Permita a execução do arquivo e abra. |
 
-Os dados ficam em `dados-processos.json`, com uma cópia por dia de uso na subpasta `backups`. **O arquivo não é criptografado**: proteja o computador com senha e copie a pasta para outro lugar com frequência.
+Os avisos aparecem porque o projeto ainda não tem certificado pago de assinatura. Baixe sempre por esta página. Para conferir o arquivo, compare-o com [SHA256.txt](https://github.com/dan-gomes/causa-aberta/releases/latest/download/SHA256.txt).
 
-## Privacidade
+Na primeira vez, crie uma senha e **guarde a chave de recuperação fora do computador**. Sem as duas, ninguém consegue recuperar os dados.
 
-Seus dados não são enviados a ninguém. A única conexão permitida é com a [API de dados abertos do Banco Central](https://dadosabertos.bcb.gov.br/), para baixar índices, e ela leva apenas o número da série e o período. A regra é imposta ao navegador por uma [política de segurança de conteúdo](docs/arquitetura.md#segurança) dentro do próprio arquivo.
+### Versão em HTML
+
+Para experimentar sem instalar, baixe [causa-aberta.html](https://github.com/dan-gomes/causa-aberta/releases/latest/download/causa-aberta.html), abra no Chrome ou no Edge atualizado e clique em **Ver demonstração**. Ela também serve para usar de verdade, em uma pasta que você escolhe, mas **sem senha nem criptografia**. Para levar esses dados ao programa instalado, use **Configurações > Backup e exportação**.
+
+## Segurança e privacidade
+
+- O arquivo de dados é criptografado com AES-256-GCM, e a senha nunca é gravada.
+- O programa bloqueia quando fica sem uso e quando o computador é suspenso ou bloqueado.
+- Cópias diárias criptografadas, com a opção de mantê-las também em pendrive, HD externo ou pasta de nuvem.
+- Seus dados não são enviados a ninguém. O programa só se conecta ao [Banco Central](https://dadosabertos.bcb.gov.br/), para baixar índices, e ao GitHub, para procurar atualizações.
+
+O que isso protege e o que não protege está em [SECURITY.md](SECURITY.md).
 
 ## Limites
 
 - Não consulta os tribunais nem envia alertas: os andamentos são colados por você.
 - Feriados estaduais, municipais e do tribunal precisam ser cadastrados.
-- É para uma pessoa por vez. Não há login nem permissões.
+- É para uma pessoa por vez, em um computador. Não sincroniza entre aparelhos.
+- No Mac e no pacote .deb, o programa avisa que há versão nova, mas a instalação é manual.
 - **É um apoio, não substitui a conferência.** Confirme todo prazo na certidão e no calendário do tribunal, e todo cálculo com a decisão. O programa vem sem garantia, nos termos da licença.
 
 O projeto não tem vínculo com o CNJ, o Banco Central ou qualquer tribunal. As regras de cálculo e as comparações com resultados oficiais estão em [docs/metodologia.md](docs/metodologia.md).
@@ -51,7 +66,11 @@ npm run dev        # abre com atualização automática
 npm run build      # gera dist/causa-aberta.html
 npm test           # regras de prazo, correção e leitura de textos
 npx playwright install chromium
-npm run test:tela  # fluxos completos no navegador
+npm run test:tela  # fluxos completos da versão em HTML
+
+npm run programa       # abre o programa instalável, com dados separados dos reais
+npm run test:programa  # senha, bloqueio, backup e isolamento
+npm run instalador     # gera o instalador do sistema em que você está
 ```
 
 Veja [como contribuir](CONTRIBUTING.md) e a [arquitetura](docs/arquitetura.md).
@@ -61,7 +80,7 @@ Veja [como contribuir](CONTRIBUTING.md) e a [arquitetura](docs/arquitetura.md).
 - Reconhecer andamentos de mais tribunais.
 - Correção por TR, poupança, Selic e CDI.
 - Calendários de feriados por tribunal, mantidos pela comunidade.
-- Criptografia opcional do arquivo de dados.
+- Certificados de assinatura para Windows e Mac.
 
 ## Licença
 

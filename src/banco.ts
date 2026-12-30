@@ -8,6 +8,8 @@ export interface Banco {
   alterar(mudanca: (dados: Dados) => void): Promise<void>;
   /** Relê o disco e avisa se algo mudou por fora. */
   reler(): Promise<void>;
+  /** Espera as gravações já pedidas. */
+  concluir(): Promise<void>;
 }
 
 export interface Disco {
@@ -52,5 +54,6 @@ export function criarBanco(iniciais: Dados, disco: Disco = SEM_DISCO): Banco {
         const recentes = await disco.recentes(dados);
         if (recentes !== dados) publicar(recentes);
       }).catch(() => {}),
+    concluir: () => fila.catch(() => {}),
   };
 }

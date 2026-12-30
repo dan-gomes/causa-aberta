@@ -7,3 +7,5 @@ backups/
 backup-*.json
 *.csv
 *.ics
+dist-programa/
+instaladores/

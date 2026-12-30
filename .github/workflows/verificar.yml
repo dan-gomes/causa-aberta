@@ -23,3 +23,5 @@ jobs:
         with:
           name: causa-aberta
           path: dist/causa-aberta.html
+  instaladores:
+    uses: ./.github/workflows/instaladores.yml

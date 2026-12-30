@@ -1,29 +1,42 @@
-# Ao criar uma versão ou tag como v0.1.0, anexa o HTML pronto à versão no GitHub.
+# Ao criar uma versão ou tag como v0.3.0, testa e anexa os instaladores e o HTML.
 name: Publicar versão
 on:
   push:
     tags: ['v*']
 permissions:
-  contents: write
+  contents: read
 jobs:
+  instaladores:
+    uses: ./.github/workflows/instaladores.yml
   versao:
+    needs: instaladores
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
+      - name: Confere se a tag e o package.json dizem a mesma versão
+        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
       - run: npm ci
-      - run: npm test
       - run: npm run build
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: instaladores-*
+          merge-multiple: true
+          path: dist
       - run: |
           cd dist
-          sha256sum causa-aberta.html > causa-aberta.html.sha256
+          sha256sum *.exe *.dmg *.zip *.AppImage *.deb *.html > SHA256.txt
           # A versão já existe quando foi criada pela página do GitHub.
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
             gh release create "$GITHUB_REF_NAME" --generate-notes
-          gh release upload "$GITHUB_REF_NAME" causa-aberta.html causa-aberta.html.sha256 --clobber
+          # Os arquivos latest*.yml avisam os programas instalados, por isso vão por último.
+          gh release upload "$GITHUB_REF_NAME" $(ls | grep -v '^latest') --clobber
+          gh release upload "$GITHUB_REF_NAME" latest*.yml --clobber
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

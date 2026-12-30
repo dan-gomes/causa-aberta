@@ -1,0 +1,79 @@
+# Gera os instaladores, instala cada um e usa o programa instalado.
+name: Instaladores
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps: &preparar
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run instalador
+        env:
+          # A assinatura local do Mac não usa segredos, então pode rodar em pull requests.
+          CSC_FOR_PULL_REQUEST: true
+      - name: Instala e confere o atalho
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process instaladores/Causa-Aberta-Windows.exe -ArgumentList '/S' -Wait
+          $atalho = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Causa Aberta.lnk'
+          if (-not (Test-Path $atalho)) { throw 'O atalho não foi criado na área de trabalho' }
+          $destino = (New-Object -ComObject WScript.Shell).CreateShortcut($atalho).TargetPath
+          if (-not (Test-Path $destino)) { throw "O atalho aponta para $destino, que não existe" }
+          "Atalho aponta para $destino"
+          "PROGRAMA=$destino" >> $env:GITHUB_ENV
+      - name: Instala no Mac
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach instaladores/Causa-Aberta-Mac.dmg -mountpoint /tmp/causa -nobrowse
+          cp -R "/tmp/causa/Causa Aberta.app" /Applications/
+          hdiutil detach /tmp/causa
+          codesign --verify --deep --strict "/Applications/Causa Aberta.app"
+          echo "PROGRAMA=/Applications/Causa Aberta.app/Contents/MacOS/Causa Aberta" >> "$GITHUB_ENV"
+      - name: Instala no Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ./instaladores/Causa-Aberta-Linux.deb
+          test -f /usr/share/applications/causa-aberta.desktop
+          echo "PROGRAMA=/usr/bin/causa-aberta" >> "$GITHUB_ENV"
+      - name: Usa o programa instalado
+        if: runner.os != 'Linux'
+        run: npm run test:instalado
+      - name: Usa o programa instalado e o AppImage
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a npm run test:instalado
+          PROGRAMA="$PWD/instaladores/Causa-Aberta-Linux.AppImage" APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a npm run test:instalado
+      - name: Todos os fluxos do programa
+        if: runner.os != 'Linux'
+        run: npm run test:programa
+      - name: Todos os fluxos do programa no Linux
+        if: runner.os == 'Linux'
+        run: |
+          node node_modules/electron/install.js
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+          xvfb-run -a npm run test:programa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instaladores-${{ runner.os }}
+          path: |
+            instaladores/Causa-Aberta-*
+            instaladores/latest*.yml
+          if-no-files-found: error
+          compression-level: 0
+  mac:
+    runs-on: macos-latest
+    steps: *preparar
+  linux:
+    runs-on: ubuntu-latest
+    steps: *preparar

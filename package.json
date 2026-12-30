@@ -1,6 +1,6 @@
 {
   "name": "causa-aberta",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Gestão de processos, prazos e cálculos judiciais para advogados, com dados só no seu computador",
   "license": "MIT",
   "private": true,
@@ -16,7 +16,12 @@
     "test": "node --test \"testes/*.test.ts\"",
     "test:tela": "npm run build && node --test \"testes/tela/*.test.js\"",
     "lint": "tsc && eslint . && prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "programa": "npm run build && npm run programa:compilar && electron .",
+    "programa:compilar": "node scripts/compilar-programa.ts",
+    "test:programa": "npm run build && npm run programa:compilar && node --test \"testes/programa/*.test.js\"",
+    "instalador": "npm run build && npm run programa:compilar && electron-builder --publish never",
+    "test:instalado": "node --test testes/instalado/instalado.test.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -24,6 +29,10 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "electron-updater": "^6.8.11",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",
@@ -36,5 +45,9 @@
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
-  }
+  },
+  "productName": "Causa Aberta",
+  "main": "dist-programa/principal.mjs",
+  "author": "Autores do Causa Aberta <40152073+dan-gomes@users.noreply.github.com>",
+  "desktopName": "causa-aberta.desktop"
 }
